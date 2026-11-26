@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/*
+  Theme: locked LIGHT, single primary accent.
+  Source of truth: Elle Brand Bible v2 + approved mood board
+  (~/vault/04-Business/Elle-Coaching/00_BRAND_BIBLE/, elle-mood-board-v2).
+  Cream #F4EFEA base, signature deep teal CTAs, sage / dusty-teal washes,
+  warm camel + ochre as the differentiators, charcoal/dark-teal text.
+  Per the bible: never stark white, and every visual carries at least one of
+  deep teal, camel/ochre, or deep charcoal.
+
+  Corner-radius rule (documented, applied everywhere):
+    - interactive pills (buttons, nav) -> rounded-full
+    - images, tiles, accordion surfaces -> rounded-2xl (16px)
+  No third radius exists on this page.
+
+  Type rule (locked in the bible): Playfair Display at Light/Regular/Medium
+  ONLY, never Bold. Lato for body.
+*/
+
+@theme {
+  --color-paper: #f4efea;
+  --color-paper-deep: #ebe4db;
+  --color-ink: #1f2a28;
+  --color-mist: #475753;
+  --color-hairline: #ded7cc;
+  --color-teal: #3f6b6b;
+  --color-teal-deep: #2f5454;
+  --color-sage-wash: #dee9e2;
+  --color-teal-wash: #d8e4e3;
+  --color-camel-wash: #eadcd2;
+  --color-ochre: #b89968;
+
+  --font-sans: var(--font-lato);
+  --font-serif: var(--font-playfair);
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-press: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+html {
+  color-scheme: light; /* theme lock: one light theme, page-wide */
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-sage-wash);
+  color: var(--color-ink);
+}
+
+/*
+  Scroll reveal: one-time fade-up driven by IntersectionObserver (no animation
+  library). Static by default; motion only when the user allows it. The hero is
+  never wrapped in .reveal so LCP paints immediately.
+*/
+.reveal {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition:
+      opacity 0.7s var(--ease-out-soft),
+      transform 0.7s var(--ease-out-soft);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keyboard focus: one visible ring everywhere, accent-colored.
+   QuizButton carries its own explicit ring; this covers the rest. */
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Native accordion: caret flips to mirror open state. The flip itself is an
+   instant state change; only its transition is motion-gated (in Faq.tsx). */
+details[open] .faq-caret {
+  transform: rotate(180deg);
+}
+
+details summary {
+  list-style: none;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
